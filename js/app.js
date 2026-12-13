@@ -14,6 +14,7 @@ import {
 import { renderStudioView } from './views/studioView.js';
 import { renderLibraryView } from './views/libraryView.js';
 import { renderReviewView } from './views/reviewView.js';
+import { renderPhrasesView } from './views/phrasesView.js';
 import { renderPinyinView } from './views/pinyinView.js';
 import { renderRadicalsView } from './views/radicalsView.js';
 import { renderReaderView } from './views/readerView.js';
@@ -24,6 +25,7 @@ const VIEWS = {
   studio: renderStudioView,
   library: renderLibraryView,
   review: renderReviewView,
+  phrases: renderPhrasesView,
   pinyin: renderPinyinView,
   radicals: renderRadicalsView,
   reader: renderReaderView,

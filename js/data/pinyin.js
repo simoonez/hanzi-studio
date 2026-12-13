@@ -176,5 +176,35 @@ export const GRADED_STORIES = [
     textT: '學習書法需要安靜的心。拿起毛筆，蘸一點墨水，在宣紙上一筆一畫慢慢寫。永字八法教會我們每一個筆順的智慧。每天努力練習，夢想就會慢慢實現。',
     transPt: 'Aprender caligrafia exige um coração sereno. Pegue o pincel, molhe um pouco na tinta nanquim e escreva devagar no papel arroz, traço por traço. Os Oito Princípios de Yong nos ensinam a sabedoria de cada ordem de traços. Praticando com dedicação todos os dias, os sonhos aos poucos se realizam.',
     transEn: 'Learning calligraphy requires a tranquil heart. Pick up the brush, dip a touch of ink, and write slowly stroke by stroke on Xuan paper. The Eight Principles of Yong teach us the wisdom inside every stroke order. Practice diligently each day, and your dreams will gradually come true.'
+  },
+  {
+    id: 'story-4',
+    level: 'HSK 1',
+    titlePt: 'Na Cafeteria e Bubble Tea',
+    titleEn: 'At the Café & Milk Tea Shop',
+    textS: '下午很热，我和朋友去咖啡店。我说：“请问，我要一杯珍珠奶茶，少糖，少冰。”朋友要一杯热绿茶和一块蛋糕。奶茶很甜，非常好喝！我们坐着聊天，笑得很开心。',
+    textT: '下午很熱，我和朋友去咖啡店。我說：「請問，我要一杯珍珠奶茶，少糖，少冰。」朋友要一杯熱綠茶和一塊蛋糕。奶茶很甜，非常好喝！我們坐著聊天，笑得很開心。',
+    transPt: 'A tarde está bem quente, então fui com um amigo à cafeteria. Eu disse: "Com licença, quero um bubble tea, pouco açúcar e pouco gelo." Meu amigo pediu um chá verde quente e um pedaço de bolo. O chá com leite estava doce e delicioso! Ficamos sentados conversando e rindo muito felizes.',
+    transEn: 'It’s very hot this afternoon, so my friend and I went to a café. I said: "Excuse me, I’d like a pearl milk tea, less sugar, less ice." My friend ordered a hot green tea and a slice of cake. The milk tea was sweet and super delicious! We sat chatting and laughing happily.'
+  },
+  {
+    id: 'story-5',
+    level: 'HSK 2',
+    titlePt: 'Viagem para Pequim',
+    titleEn: 'A Trip to Beijing',
+    textS: '去年秋天，我坐飞机去北京旅游。北京的秋天不冷也不热，蓝天白云，风景真美！我去了长城，那里人山人海。晚上我吃了好吃的北京烤鸭，还买了漂亮的书和茶带回家给家人。',
+    textT: '去年秋天，我坐飛機去北京旅遊。北京的秋天不冷也不熱，藍天白雲，風景真美！我去了長城，那裡人山人海。晚上我吃了好吃的北京烤鴨，還買了漂亮的書和茶帶回家給家人。',
+    transPt: 'No outono passado, viajei de avião para Pequim. O outono de Pequim não é nem frio nem quente, com céu azul e nuvens brancas — a paisagem é linda! Visitei a Grande Muralha, onde havia um mar de gente. À noite comi um delicioso pato laqueado de Pequim, e também comprei livros bonitos e chá para levar para minha família.',
+    transEn: 'Last autumn, I flew to Beijing to travel. Beijing’s autumn is neither cold nor hot, with blue skies and white clouds — the scenery is truly gorgeous! I visited the Great Wall, which was packed with crowds. In the evening I ate delicious Peking duck, and also bought lovely books and tea to bring home for my family.'
+  },
+  {
+    id: 'story-6',
+    level: 'HSK 4',
+    titlePt: 'O Festival do Meio Outono',
+    titleEn: 'The Mid-Autumn Festival',
+    textS: '中秋节是中国非常温暖的传统节日。这一天晚上的月亮最圆、最明亮。家人从远方回家，大家坐在一起喝茶、吃月饼、看星星和月亮，互相祝福平安幸福。就像古人说的，千里共婵娟。',
+    textT: '中秋節是中國非常溫暖的傳統節日。這一天晚上的月亮最圓、最明亮。家人從遠方回家，大家坐在一起喝茶、吃月餅、看星星和月亮，互相祝福平安幸福。就像古人說的，千里共嬋娟。',
+    transPt: 'O Festival do Meio Outono é uma festa tradicional chinesa muito acolhedora. Na noite desse dia, a lua está mais cheia e mais brilhante. Familiares voltam de longe para casa, e todos sentam juntos para tomar chá, comer bolos lunares, admirar as estrelas e a lua, desejando uns aos outros paz e felicidade. Como diziam os antigos: mesmo a mil milhas de distância, compartilhamos a mesma lua.',
+    transEn: 'The Mid-Autumn Festival is a deeply heartwarming traditional Chinese holiday. On this night, the moon is at its fullest and brightest. Family members return home from afar; everyone gathers to drink tea, eat mooncakes, gaze at the stars and moon, and wish one another peace and happiness. As the ancients wrote: though a thousand miles apart, we share the same lovely moon.'
   }
 ];

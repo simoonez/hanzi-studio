@@ -5,7 +5,9 @@
    Any other character (9,500+) also works dynamically via HanziWriterData!
    ========================================================================== */
 
-export const HANZI_DB = [
+import { HANZI_DB_EXTRA } from './dictionaryExtra.js';
+
+const HANZI_DB_CORE = [
   // ── HSK 1: Core Greetings, Pronouns & Numbers ───────────────────────────
   {
     s: '你', t: '你', p: 'nǐ', pNum: 'ni3', tone: 3, strokes: 7, hsk: 1, cat: 'people',
@@ -1541,6 +1543,13 @@ export const HANZI_DB = [
       ['绿茶', '綠茶', 'lǜchá', 'chá verde', 'green tea']
     ]
   }
+];
+
+// Merge core + expanded entries cleanly without duplicates
+const _seenHanzi = new Set(HANZI_DB_CORE.map((e) => e.s));
+export const HANZI_DB = [
+  ...HANZI_DB_CORE,
+  ...HANZI_DB_EXTRA.filter((e) => !_seenHanzi.has(e.s) && _seenHanzi.add(e.s))
 ];
 
 export const THEMATIC_PACKS = [

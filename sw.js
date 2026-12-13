@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanzi-studio-v2';
+const CACHE_NAME = 'hanzi-studio-v3';
 const STROKE_CACHE = 'hanzi-studio-strokes-v1';
 
 const APP_SHELL = [
@@ -14,6 +14,8 @@ const APP_SHELL = [
   './js/app.js',
   './js/i18n.js',
   './js/data/dictionary.js',
+  './js/data/dictionaryExtra.js',
+  './js/data/phrases.js',
   './js/data/radicals.js',
   './js/data/pinyin.js',
   './js/core/storage.js',
@@ -23,6 +25,7 @@ const APP_SHELL = [
   './js/views/studioView.js',
   './js/views/libraryView.js',
   './js/views/reviewView.js',
+  './js/views/phrasesView.js',
   './js/views/pinyinView.js',
   './js/views/radicalsView.js',
   './js/views/worksheetView.js',

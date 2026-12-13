@@ -1,15 +1,15 @@
 /* ==========================================================================
-   View 3: Smart Review — SM-2 SRS Flashcards, Write-to-Recall, Dictation, Quiz
+   View 3: Smart Review — SM-2 SRS, Multi-Deck Flashcards, Write, Dictation, Quiz
    ========================================================================== */
 
 import { HANZI_DB, findEntry, getDisplayChar } from '../data/dictionary.js';
 import {
-  getState,
   getDueSrsChars,
   previewSrsIntervals,
   reviewSrsCard,
   addCharsToSrs,
-  getTodayCount
+  getTodayCount,
+  recordPractice
 } from '../core/storage.js';
 import { speakMandarin } from '../core/speech.js';
 import { hanziWriterDataLoader, buildGridSvg } from '../core/strokeLoader.js';
@@ -19,22 +19,37 @@ export function renderReviewView(container, app) {
   const { lang, script, speechRate } = state.settings;
 
   let mode = app.reviewMode || 'flashcard'; // 'flashcard' | 'write' | 'dictation' | 'quiz'
-  let extraQueue = [];
+  let deckSource = app.reviewDeckSource || 'srs'; // 'srs' | 'hsk1' | 'hsk2' | 'hsk3' | 'hsk4plus' | 'fav' | 'all'
+  let fcDirection = app.reviewFcDir || 'zh-to-trans'; // 'zh-to-trans' | 'trans-to-zh' | 'audio-to-zh'
+  let drillQueue = [];
   let revealed = false;
   let quizAnswered = null;
   let activeWriter = null;
 
-  function getQueue() {
-    const due = getDueSrsChars();
-    return due.length ? due : extraQueue;
+  function buildDrillQueue(source) {
+    let list = [];
+    if (source === 'hsk1') list = HANZI_DB.filter((e) => e.hsk === 1).map((e) => e.s);
+    else if (source === 'hsk2') list = HANZI_DB.filter((e) => e.hsk === 2).map((e) => e.s);
+    else if (source === 'hsk3') list = HANZI_DB.filter((e) => e.hsk === 3).map((e) => e.s);
+    else if (source === 'hsk4plus') list = HANZI_DB.filter((e) => e.hsk >= 4).map((e) => e.s);
+    else if (source === 'fav') list = [...state.favorites];
+    else if (source === 'all') list = HANZI_DB.map((e) => e.s);
+    return [...list].sort(() => Math.random() - 0.5);
   }
 
-  function currentChar() {
-    const q = getQueue();
-    if (!q.length) return null;
-    const raw = q[0];
-    const e = findEntry(raw);
-    return e ? getDisplayChar(e, script) : raw;
+  function getQueue() {
+    if (deckSource === 'srs') {
+      const due = getDueSrsChars();
+      return due.length ? due : drillQueue;
+    }
+    if (!drillQueue.length) {
+      drillQueue = buildDrillQueue(deckSource);
+    }
+    return drillQueue;
+  }
+
+  function isUsingSrs() {
+    return deckSource === 'srs' && getDueSrsChars().length > 0;
   }
 
   function currentSrsKey() {
@@ -42,13 +57,24 @@ export function renderReviewView(container, app) {
     return q.length ? q[0] : null;
   }
 
+  function currentChar() {
+    const raw = currentSrsKey();
+    if (!raw) return null;
+    const e = findEntry(raw);
+    return e ? getDisplayChar(e, script) : raw;
+  }
+
   function render() {
     app.reviewMode = mode;
+    app.reviewDeckSource = deckSource;
+    app.reviewFcDir = fcDirection;
+
     const dueChars = getDueSrsChars();
     const totalSrs = Object.keys(state.srs).length;
     const activeKey = currentSrsKey();
     const ch = currentChar();
     const entry = ch ? findEntry(ch) : null;
+    const usingSrs = isUsingSrs();
 
     container.innerHTML = `
       <div class="view-max">
@@ -65,8 +91,23 @@ export function renderReviewView(container, app) {
           </div>
         </div>
 
+        <!-- Deck Source Bar -->
+        <div class="card card-compact" style="margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted);">${t('review.deckLabel')}:</span>
+            <button class="btn btn-sm ${deckSource === 'srs' ? 'btn-primary' : ''}" data-dsrc="srs">🧠 SRS (${dueChars.length})</button>
+            <button class="btn btn-sm ${deckSource === 'hsk1' ? 'btn-primary' : ''}" data-dsrc="hsk1">HSK 1</button>
+            <button class="btn btn-sm ${deckSource === 'hsk2' ? 'btn-primary' : ''}" data-dsrc="hsk2">HSK 2</button>
+            <button class="btn btn-sm ${deckSource === 'hsk3' ? 'btn-primary' : ''}" data-dsrc="hsk3">HSK 3</button>
+            <button class="btn btn-sm ${deckSource === 'hsk4plus' ? 'btn-primary' : ''}" data-dsrc="hsk4plus">HSK 4–6</button>
+            <button class="btn btn-sm ${deckSource === 'fav' ? 'btn-primary' : ''}" data-dsrc="fav">★ ${t('library.favorites')}</button>
+            <button class="btn btn-sm ${deckSource === 'all' ? 'btn-primary' : ''}" data-dsrc="all">🎲 ${t('common.all')} (${HANZI_DB.length})</button>
+          </div>
+          <button class="btn btn-soft btn-sm" id="btn-go-phrase-fc">💬 ${t('phrases.flashcards')} →</button>
+        </div>
+
         <!-- Mini SRS Stats -->
-        <div class="stats-grid" style="margin-bottom:18px;">
+        <div class="stats-grid" style="margin-bottom:16px;">
           <div class="stat-card">
             <div class="stat-value" style="color:var(--accent);">${dueChars.length}</div>
             <div class="stat-label">${t('review.dueNow')}</div>
@@ -94,6 +135,20 @@ export function renderReviewView(container, app) {
       });
     });
 
+    container.querySelectorAll('[data-dsrc]').forEach((b) => {
+      b.addEventListener('click', () => {
+        deckSource = b.dataset.dsrc;
+        drillQueue = deckSource === 'srs' ? [] : buildDrillQueue(deckSource);
+        revealed = false;
+        quizAnswered = null;
+        render();
+      });
+    });
+
+    container.querySelector('#btn-go-phrase-fc').addEventListener('click', () => {
+      app.navigate('phrases');
+    });
+
     const stage = container.querySelector('#srs-stage');
 
     if (!ch) {
@@ -109,8 +164,7 @@ export function renderReviewView(container, app) {
         </div>
       `;
       stage.querySelector('#btn-extra-drill').addEventListener('click', () => {
-        const shuffled = [...HANZI_DB].sort(() => Math.random() - 0.5).slice(0, 10);
-        extraQueue = shuffled.map((e) => getDisplayChar(e, script));
+        drillQueue = buildDrillQueue('all').slice(0, 15);
         revealed = false;
         render();
       });
@@ -128,13 +182,14 @@ export function renderReviewView(container, app) {
     const altMeaning = entry ? (lang === 'pt' ? entry.en : entry.pt) : '';
     const toneCls = entry ? `tone-${entry.tone}` : '';
     const intervals = previewSrsIntervals(activeKey, lang);
+    const firstEx = entry?.ex?.[0];
 
     const ratingBarHtml = `
       <div class="srs-rating-grid">
-        <button class="rating-btn again" data-rate="1"><span>${t('review.rateAgain')}</span><small>${intervals[1]}</small></button>
-        <button class="rating-btn hard" data-rate="2"><span>${t('review.rateHard')}</span><small>${intervals[2]}</small></button>
-        <button class="rating-btn good" data-rate="3"><span>${t('review.rateGood')}</span><small>${intervals[3]}</small></button>
-        <button class="rating-btn easy" data-rate="4"><span>${t('review.rateEasy')}</span><small>${intervals[4]}</small></button>
+        <button class="rating-btn again" data-rate="1"><span>${t('review.rateAgain')}</span><small>${usingSrs ? intervals[1] : '↺'}</small></button>
+        <button class="rating-btn hard" data-rate="2"><span>${t('review.rateHard')}</span><small>${usingSrs ? intervals[2] : '+5 XP'}</small></button>
+        <button class="rating-btn good" data-rate="3"><span>${t('review.rateGood')}</span><small>${usingSrs ? intervals[3] : '+10 XP'}</small></button>
+        <button class="rating-btn easy" data-rate="4"><span>${t('review.rateEasy')}</span><small>${usingSrs ? intervals[4] : '+15 XP'}</small></button>
       </div>
     `;
 
@@ -142,12 +197,12 @@ export function renderReviewView(container, app) {
       stage.querySelectorAll('[data-rate]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const quality = Number(btn.dataset.rate);
-          if (dueChars.length) {
+          if (usingSrs) {
             reviewSrsCard(activeKey, quality);
           } else {
-            // Extra practice queue
-            if (quality === 1) extraQueue.push(extraQueue.shift());
-            else extraQueue.shift();
+            recordPractice(ch, { mistakes: quality === 1 ? 1 : 0, xpGain: quality >= 3 ? 10 : 5 });
+            if (quality === 1) drillQueue.push(drillQueue.shift());
+            else drillQueue.shift();
           }
           app.refreshChrome();
           revealed = false;
@@ -157,17 +212,55 @@ export function renderReviewView(container, app) {
       });
     }
 
-    // ── MODE 1: Classic Flashcard ────────────────────────────────────────
+    // ── MODE 1: Multi-Direction Flashcard ────────────────────────────────
     if (mode === 'flashcard') {
+      let frontContent = '';
+      if (fcDirection === 'zh-to-trans') {
+        frontContent = `<div class="hanzi-font ${toneCls}" style="font-size:108px; line-height:1.1;">${ch}</div>`;
+      } else if (fcDirection === 'trans-to-zh') {
+        frontContent = `
+          <div style="font-size:26px; font-weight:800;">${meaning}</div>
+          <div style="font-size:15px; color:var(--text-muted);">${altMeaning}</div>
+        `;
+      } else {
+        frontContent = `
+          <div style="font-size:52px;">🎧</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" id="fc-speak-front">🔊 ${t('review.hearWord')}</button>
+            <button class="btn" id="fc-slow-front">🐢 ${t('review.hearSlow')}</button>
+          </div>
+        `;
+      }
+
+      const exampleLine = firstEx
+        ? `
+          <div style="background:var(--bg-subtle); padding:8px 14px; border-radius:10px; font-size:14px; margin-top:4px;">
+            <strong class="hanzi-font" style="font-size:18px;">${script === 'traditional' ? firstEx[1] : firstEx[0]}</strong>
+            <span style="color:var(--accent); font-weight:700; margin-left:6px;">${firstEx[2]}</span>
+            <span style="color:var(--text-secondary); margin-left:6px;">— ${lang === 'pt' ? firstEx[3] : firstEx[4]}</span>
+          </div>
+        `
+        : '';
+
       stage.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <div class="segmented">
+            <button class="seg-btn ${fcDirection === 'zh-to-trans' ? 'active' : ''}" data-fdir="zh-to-trans">汉字 → ${lang.toUpperCase()}</button>
+            <button class="seg-btn ${fcDirection === 'trans-to-zh' ? 'active' : ''}" data-fdir="trans-to-zh">${lang.toUpperCase()} → 汉字</button>
+            <button class="seg-btn ${fcDirection === 'audio-to-zh' ? 'active' : ''}" data-fdir="audio-to-zh">🎧 → 汉字</button>
+          </div>
+          ${entry ? `<span class="badge badge-accent">HSK ${entry.hsk}</span>` : ''}
+        </div>
+
         <div class="card flashcard-box">
-          <div class="hanzi-font ${toneCls}" style="font-size:108px; line-height:1.1;">${ch}</div>
+          ${!revealed ? frontContent : `<div class="hanzi-font ${toneCls}" style="font-size:92px; line-height:1.1;">${ch}</div>`}
           ${
             revealed
               ? `
                 <div class="inspector-pinyin ${toneCls}" style="font-size:28px;">${entry ? entry.p : ''}</div>
                 <div style="font-size:18px; font-weight:700;">${meaning}</div>
                 <div style="font-size:14px; color:var(--text-muted);">${altMeaning}</div>
+                ${exampleLine}
                 <div style="display:flex; gap:8px; margin-top:6px;">
                   <button class="btn btn-soft btn-sm" id="fc-speak">🔊 ${t('review.hearWord')}</button>
                   <button class="btn btn-sm" id="fc-studio">✍️ ${t('common.practice')}</button>
@@ -177,16 +270,29 @@ export function renderReviewView(container, app) {
               : `
                 <div style="display:flex; gap:10px; margin-top:14px;">
                   <button class="btn btn-primary" id="fc-reveal">${t('review.showAnswer')}</button>
-                  <button class="btn btn-soft" id="fc-speak">🔊 ${t('common.listen')}</button>
+                  ${fcDirection === 'zh-to-trans' ? `<button class="btn btn-soft" id="fc-speak">🔊 ${t('common.listen')}</button>` : ''}
                 </div>
               `
           }
         </div>
       `;
-      stage.querySelector('#fc-speak')?.addEventListener('click', () => speakMandarin(ch, { rate: speechRate, script }));
+
+      const speakNow = (slow = false) => speakMandarin(ch, { rate: speechRate, script, slow });
+      if (fcDirection === 'audio-to-zh' && !revealed) setTimeout(() => speakNow(false), 140);
+
+      stage.querySelectorAll('[data-fdir]').forEach((b) => {
+        b.addEventListener('click', () => {
+          fcDirection = b.dataset.fdir;
+          revealed = false;
+          render();
+        });
+      });
+      stage.querySelector('#fc-speak')?.addEventListener('click', () => speakNow(false));
+      stage.querySelector('#fc-speak-front')?.addEventListener('click', () => speakNow(false));
+      stage.querySelector('#fc-slow-front')?.addEventListener('click', () => speakNow(true));
       stage.querySelector('#fc-reveal')?.addEventListener('click', () => {
         revealed = true;
-        speakMandarin(ch, { rate: speechRate, script });
+        speakNow(false);
         render();
       });
       stage.querySelector('#fc-studio')?.addEventListener('click', () => app.openStudioChar(ch));
