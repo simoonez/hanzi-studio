@@ -1,0 +1,26 @@
+{
+  "name": "墨韵 Hanzi Studio — Estúdio de Mandarim",
+  "short_name": "Hanzi Studio",
+  "description": "Estúdio completo para aprender ordem de traços, caligrafia, pinyin, tons, radicais, HSK e revisão inteligente de Mandarim (PT/EN).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF8F3",
+  "theme_color": "#C83E37",
+  "lang": "pt-BR",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

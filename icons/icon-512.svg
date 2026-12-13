@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FBF8F3"/>
+  <rect x="44" y="44" width="424" height="424" rx="76" fill="#C83E37"/>
+  <rect x="72" y="72" width="368" height="368" rx="54" fill="none" stroke="#FBF8F3" stroke-width="10" stroke-opacity="0.45"/>
+  <line x1="256" y1="88" x2="256" y2="424" stroke="#FBF8F3" stroke-width="3" stroke-dasharray="12 12" stroke-opacity="0.35"/>
+  <line x1="88" y1="256" x2="424" y2="256" stroke="#FBF8F3" stroke-width="3" stroke-dasharray="12 12" stroke-opacity="0.35"/>
+  <text x="256" y="344" text-anchor="middle" font-family="'Songti SC','Noto Serif SC','PingFang SC',serif" font-size="258" font-weight="700" fill="#FBF8F3">墨</text>
+</svg>

@@ -1,0 +1,169 @@
+/* ==========================================================================
+   墨韵 Hanzi Studio — Modern Calligraphy Studio Theme
+   Light: Xuan Rice Paper (宣纸) | Dark: Sumi Ink Stone (墨砚)
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  --font-hanzi-sc: 'Noto Serif SC', 'Songti SC', 'Kaiti SC', 'PingFang SC', serif;
+  --font-hanzi-tc: 'Noto Serif TC', 'Songti TC', 'Kaiti TC', 'PingFang TC', serif;
+  --font-hanzi: var(--font-hanzi-sc);
+
+  /* Light Theme — Xuan Rice Paper */
+  --bg-page: #FBF8F3;
+  --bg-sidebar: #F4EFE6;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F3ECE1;
+  --bg-hover: #ECE3D5;
+  --bg-canvas: #FFFDF9;
+
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #8B857D;
+  --text-inverse: #FFFDF9;
+
+  --border: #E6DDD0;
+  --border-strong: #D4C8B8;
+
+  /* Seal & Calligraphy Accents */
+  --accent: #C83E37;
+  --accent-hover: #AE322C;
+  --accent-soft: rgba(200, 62, 55, 0.10);
+  --accent-border: rgba(200, 62, 55, 0.28);
+
+  --jade: #2A7B63;
+  --jade-soft: rgba(42, 123, 99, 0.12);
+  --gold: #B67D28;
+  --gold-soft: rgba(182, 125, 40, 0.13);
+  --indigo: #3A5BA0;
+  --indigo-soft: rgba(58, 91, 160, 0.12);
+
+  /* Tone Colors (Standard Mandarin Learning Palette) */
+  --tone-1: #D94841; /* High level — Red */
+  --tone-2: #C98218; /* Rising — Amber/Gold */
+  --tone-3: #288565; /* Dipping — Jade Green */
+  --tone-4: #3664B5; /* Falling — Indigo Blue */
+  --tone-5: #78716C; /* Neutral — Warm Slate */
+
+  /* Canvas & Grid */
+  --grid-outer: rgba(200, 62, 55, 0.42);
+  --grid-inner: rgba(200, 62, 55, 0.24);
+  --stroke-ink: #1C1917;
+  --stroke-outline: #E2D9CC;
+  --stroke-radical: #C83E37;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --shadow-md: 0 6px 20px rgba(28, 25, 23, 0.07);
+  --shadow-lg: 0 16px 40px rgba(28, 25, 23, 0.12);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-full: 999px;
+
+  /* Layout metrics */
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+  --bottomnav-h: 68px;
+}
+
+[data-theme="dark"] {
+  /* Dark Theme — Sumi Ink Stone */
+  --bg-page: #131211;
+  --bg-sidebar: #1A1816;
+  --bg-card: #1F1D1B;
+  --bg-subtle: #282522;
+  --bg-hover: #322E2A;
+  --bg-canvas: #1B1917;
+
+  --text-primary: #F4EFE7;
+  --text-secondary: #B8B0A6;
+  --text-muted: #847C73;
+  --text-inverse: #131211;
+
+  --border: #2F2B27;
+  --border-strong: #423C36;
+
+  --accent: #E25850;
+  --accent-hover: #EE6A62;
+  --accent-soft: rgba(226, 88, 80, 0.16);
+  --accent-border: rgba(226, 88, 80, 0.36);
+
+  --jade: #46B392;
+  --jade-soft: rgba(70, 179, 146, 0.16);
+  --gold: #E2A94B;
+  --gold-soft: rgba(226, 169, 75, 0.16);
+  --indigo: #6C98E8;
+  --indigo-soft: rgba(108, 152, 232, 0.16);
+
+  --tone-1: #F06760;
+  --tone-2: #E8AC46;
+  --tone-3: #4BBF97;
+  --tone-4: #6D9CF0;
+  --tone-5: #9E958C;
+
+  --grid-outer: rgba(226, 88, 80, 0.45);
+  --grid-inner: rgba(226, 88, 80, 0.24);
+  --stroke-ink: #F4EFE7;
+  --stroke-outline: #38332E;
+  --stroke-radical: #E25850;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+[data-script="traditional"] {
+  --font-hanzi: var(--font-hanzi-tc);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+.hanzi-font {
+  font-family: var(--font-hanzi);
+}
+
+/* Tone color utility classes */
+.tone-1 { color: var(--tone-1); }
+.tone-2 { color: var(--tone-2); }
+.tone-3 { color: var(--tone-3); }
+.tone-4 { color: var(--tone-4); }
+.tone-5 { color: var(--tone-5); }
+
+body.no-tone-colors .tone-1,
+body.no-tone-colors .tone-2,
+body.no-tone-colors .tone-3,
+body.no-tone-colors .tone-4,
+body.no-tone-colors .tone-5 {
+  color: var(--text-primary);
+}

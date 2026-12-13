@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>墨韵 Hanzi Studio — Estúdio de Mandarim</title>
+
+  <!-- iPad / iOS Fullscreen PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hanzi Studio" />
+  <meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+
+  <!-- Typography: Calligraphy Serif + Clean UI Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Hanzi Writer Engine (cached offline by Service Worker) -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js" defer></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Left Navigation Sidebar (iPad Landscape / Desktop) -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <div class="brand-seal" aria-hidden="true">墨</div>
+        <div class="brand-text">
+          <span class="brand-title">Hanzi Studio</span>
+          <span class="brand-subtitle" data-i18n="brandSubtitle">Estúdio de Mandarim</span>
+        </div>
+      </div>
+
+      <!-- Daily Mini Progress -->
+      <div class="sidebar-daily" id="sidebar-daily">
+        <div class="daily-row">
+          <span class="daily-streak" id="daily-streak">🔥 0</span>
+          <span class="daily-goal-label" id="daily-goal-label">0 / 10</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="daily-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-view="studio">
+          <span class="nav-icon">✍️</span>
+          <span class="nav-label" data-i18n="nav.studio">Estúdio de Traços</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label" data-i18n="nav.library">HSK &amp; Listas</span>
+        </button>
+        <button class="nav-item" data-view="review">
+          <span class="nav-icon">🧠</span>
+          <span class="nav-label" data-i18n="nav.review">Revisão SRS</span>
+          <span class="nav-badge" id="srs-due-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="pinyin">
+          <span class="nav-icon">🎵</span>
+          <span class="nav-label" data-i18n="nav.pinyin">Tons &amp; Pinyin</span>
+        </button>
+        <button class="nav-item" data-view="radicals">
+          <span class="nav-icon">🧩</span>
+          <span class="nav-label" data-i18n="nav.radicals">Radicais &amp; Regras</span>
+        </button>
+        <button class="nav-item" data-view="reader">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label" data-i18n="nav.reader">Leitura Guiada</span>
+        </button>
+        <button class="nav-item" data-view="worksheet">
+          <span class="nav-icon">🖨️</span>
+          <span class="nav-label" data-i18n="nav.worksheet">Folhas PDF</span>
+        </button>
+        <button class="nav-item" data-view="progress">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label" data-i18n="nav.progress">Progresso &amp; Ajustes</span>
+        </button>
+      </nav>
+
+      <!-- Quick Global Toggles at Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="quick-toggles">
+          <button class="toggle-chip" id="toggle-lang" title="Idioma / Language">PT</button>
+          <button class="toggle-chip" id="toggle-script" title="Simplificado / Tradicional">简体</button>
+          <button class="toggle-chip" id="toggle-theme" title="Claro / Escuro">☀️</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-column">
+      <!-- Top Bar (Search + Quick Controls) -->
+      <header class="topbar">
+        <div class="topbar-search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="global-search"
+            class="topbar-search"
+            autocomplete="off"
+            spellcheck="false"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Buscar hanzi, pinyin, português ou inglês (ex: 爱, ai, amor, love)..."
+          />
+          <button class="search-clear" id="search-clear" hidden aria-label="Limpar">✕</button>
+          <div class="search-dropdown" id="search-dropdown" hidden></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="pill-btn mobile-only" id="mobile-lang" aria-label="Idioma">PT</button>
+          <button class="pill-btn mobile-only" id="mobile-script" aria-label="Escrita">简体</button>
+          <button class="pill-btn mobile-only" id="mobile-theme" aria-label="Tema">☀️</button>
+          <div class="tone-legend-mini desktop-only" id="tone-legend-mini" title="Cores dos Tons">
+            <span class="tone-dot t1">1</span>
+            <span class="tone-dot t2">2</span>
+            <span class="tone-dot t3">3</span>
+            <span class="tone-dot t4">4</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <main id="view-container" class="view-container" tabindex="-1"></main>
+    </div>
+
+    <!-- Bottom Tab Bar (iPad Portrait / Narrow / iPhone) -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegação inferior">
+      <button class="bnav-item active" data-view="studio">
+        <span>✍️</span>
+        <small data-i18n="navShort.studio">Traços</small>
+      </button>
+      <button class="bnav-item" data-view="library">
+        <span>📚</span>
+        <small data-i18n="navShort.library">HSK</small>
+      </button>
+      <button class="bnav-item" data-view="review">
+        <span>🧠</span>
+        <small data-i18n="navShort.review">Revisar</small>
+      </button>
+      <button class="bnav-item" data-view="pinyin">
+        <span>🎵</span>
+        <small data-i18n="navShort.pinyin">Tons</small>
+      </button>
+      <button class="bnav-item" data-view="radicals">
+        <span>🧩</span>
+        <small data-i18n="navShort.radicals">Radicais</small>
+      </button>
+      <button class="bnav-item" data-view="reader">
+        <span>📖</span>
+        <small data-i18n="navShort.reader">Ler</small>
+      </button>
+      <button class="bnav-item" data-view="worksheet">
+        <span>🖨️</span>
+        <small data-i18n="navShort.worksheet">PDF</small>
+      </button>
+      <button class="bnav-item" data-view="progress">
+        <span>⚙️</span>
+        <small data-i18n="navShort.progress">Mais</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="modal-backdrop" hidden></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
