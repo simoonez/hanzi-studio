@@ -504,7 +504,10 @@
 }
 
 .clickable-char {
-  padding: 1px 3px;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.15;
+  padding: 2px 3px;
   border-radius: 6px;
   transition: background 0.12s, color 0.12s;
 }

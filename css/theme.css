@@ -149,6 +149,10 @@ button {
   background: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .hanzi-font {
   font-family: var(--font-hanzi);
 }

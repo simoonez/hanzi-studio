@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanzi-studio-v1';
+const CACHE_NAME = 'hanzi-studio-v2';
 const STROKE_CACHE = 'hanzi-studio-strokes-v1';
 
 const APP_SHELL = [
